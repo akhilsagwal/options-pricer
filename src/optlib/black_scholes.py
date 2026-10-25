@@ -74,6 +74,7 @@ def bs_gamma(S, K, T, r, sigma, q=0.0):
     # Same for call and put, so no option_type.
     # e^(-qT) * n(d1) / (S * sigma * sqrt(T))
     vol_sqrt_t = sigma * np.sqrt(T)
+    _validate(S, K, T, sigma)
     d1, d2 = _d1_d2(S, K, T, r, sigma, q)
     return ( np.exp((-q)*T) * norm.pdf(d1) )/ (S * sigma * np.sqrt(T))
 
@@ -82,6 +83,7 @@ def bs_vega(S, K, T, r, sigma, q=0.0):
     # Same for call and put. Per 1.00 of volatility.
     # S * e^(-qT) * n(d1) * sqrt(T)
     vol_sqrt_t = sigma * np.sqrt(T)
+    _validate(S, K, T, sigma)
     d1, d2 = _d1_d2(S, K, T, r, sigma, q)
     return S * np.exp((-q)*T) * norm.pdf(d1) * np.sqrt(T)
 
@@ -92,8 +94,8 @@ def bs_theta(S, K, T, r, sigma, q=0.0, option_type="call"):
     # call: vol_part + q * S * e^(-qT) * N(d1)  - r * K * e^(-rT) * N(d2)
     # put:  vol_part - q * S * e^(-qT) * N(-d1) + r * K * e^(-rT) * N(-d2)
     vol_sqrt_t = sigma * np.sqrt(T)
-    d1, d2 = _d1_d2(S, K, T, r, sigma, q)
     _validate(S, K, T, sigma, option_type)
+    d1, d2 = _d1_d2(S, K, T, r, sigma, q)
 
     vol_part = (-S * np.exp((-q)* T) * norm.pdf(d1) * sigma) / (2 * np.sqrt(T))
 
