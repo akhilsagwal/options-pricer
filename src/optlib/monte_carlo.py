@@ -38,6 +38,6 @@ def mc_european(S, K, T, r, sigma, q=0.0, option_type="call", *, n_paths, rng):
     disc_payoff = payoff * np.exp(-r*T)
     
     price = np.mean(disc_payoff)
-    SE = disc_payoff.std(ddof=1)/np.sqrt(n_paths)
+    se = disc_payoff.std(ddof=1)/np.sqrt(n_paths)
 
-    return (price,SE)
+    return (price,se)
