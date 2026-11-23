@@ -55,3 +55,63 @@ def test_too_few_paths_raises(rng):
     with pytest.raises(ValueError):
         mc_european(S, K, T, r, sigma,
                             n_paths=1, rng=rng)
+
+@pytest.mark.parametrize("option_type", ["call", "put"])
+@pytest.mark.parametrize("q", [0.0, 0.03])
+def test_antithetic_matches_black_scholes(option_type, q, rng):
+    """Antithetic estimates must agree with Black-Scholes within 4 SE."""
+    price, se = mc_european(S, K, T, r, sigma, q, option_type,
+                            n_paths=200_000, rng=rng, antithetic=True)
+    exact = bs_price(S, K, T, r, sigma, q, option_type)
+    assert abs(price - exact) < 4 * se
+
+
+# TODO: test_antithetic_reduces_se   (parametrize over "call" and "put")
+#   Same n_paths = 100_000 for both. Plain run with default_rng(3),
+#   antithetic run with default_rng(4). Assert se_anti < se_plain.
+@pytest.mark.parametrize("option_type", ["call", "put"])
+def test_antithetic_reduces_se(option_type):
+    plain = mc_european(S, K, T, r, sigma, option_type=option_type, n_paths=100_000, rng=np.random.default_rng(3), antithetic=False)
+    anti = mc_european(S, K, T, r, sigma, option_type=option_type, n_paths=100_000, rng=np.random.default_rng(4), antithetic=True)
+
+    assert plain[1] > anti[1]
+
+
+
+# TODO: test_antithetic_odd_paths_raises
+#   n_paths=101 with antithetic=True must raise ValueError.
+@pytest.mark.parametrize("option_type", ["call", "put"])
+def test_antithetic_odd_paths_raises(option_type, rng):
+    with pytest.raises(ValueError,match="even"):
+        mc_european(S, K, T, r, sigma, option_type=option_type,
+                            n_paths=101, rng=rng, antithetic=True)
+
+@pytest.mark.parametrize("option_type", ["call", "put"])
+@pytest.mark.parametrize("q", [0.0, 0.03])
+def test_control_variate_matches_black_scholes(option_type, q, rng):
+    """Control variate estimates must agree with Black-Scholes within 4 SE."""
+    price, se = mc_european(S, K, T, r, sigma, q, option_type,
+                            n_paths=200_000, rng=rng, control_variate=True)
+    exact = bs_price(S, K, T, r, sigma, q, option_type)
+    assert abs(price - exact) < 4 * se
+
+
+# TODO: test_control_variate_reduces_se   (parametrize over "call" and "put")
+#   Same n_paths = 100_000. Plain with default_rng(3), control variate with
+#   default_rng(5). Pass option_type BY NAME. Assert se_cv < se_plain.
+@pytest.mark.parametrize("option_type", ["call", "put"])
+def test_control_variate_reduces_se(option_type):
+    plain = mc_european(S, K, T, r, sigma, option_type=option_type, n_paths=100_000, rng=np.random.default_rng(3), control_variate=False)
+    cv = mc_european(S, K, T, r, sigma, option_type=option_type, n_paths=100_000, rng=np.random.default_rng(5), control_variate=True)
+
+    assert cv[1] < plain[1]
+
+
+# TODO: test_both_techniques_raises
+#   antithetic=True and control_variate=True together must raise ValueError.
+#   Use match="either" so it's the right error.
+@pytest.mark.parametrize("option_type", ["call", "put"])
+def test_both_techniques_raises(option_type, rng):
+    with pytest.raises(ValueError, match="either"):
+        mc_european(S, K, T, r, sigma, option_type=option_type,
+                            n_paths=100, rng=rng, antithetic=True, control_variate=True)
