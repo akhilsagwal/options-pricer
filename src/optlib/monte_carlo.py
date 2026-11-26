@@ -99,3 +99,32 @@ def mc_european(S, K, T, r, sigma, q=0.0, option_type="call", *, n_paths, rng, a
 
         return (price,se)
 
+
+def mc_bump_greek(price_fn, x, h, *, n_repeats=20, seed=0):
+    """
+    Central-difference Greek of a Monte Carlo price, using shared random numbers.
+
+    price_fn(value, rng) must return the price when the bumped input equals `value`.
+    In each repeat the up run (x + h) and the down run (x - h) use the SAME seed;
+    different repeats use different seeds.
+
+    Returns (greek, standard_error): the mean of the repeats, and their spread
+    divided by sqrt(n_repeats).
+    """
+    # 1. n_repeats must be at least 2, else ValueError
+    if n_repeats < 2:
+        raise ValueError("n_repeats must be at least 2")
+    # 2. for each repeat i:
+    for i in range(n_repeats):
+        #    up = price_fn(x + h, np.random.default_rng(seed + i))
+        #    down = price_fn(x - h, np.random.default_rng(seed + i))
+        #    estimate_i = (up - down) / (2 * h)
+        up = price_fn(x + h, np.random.default_rng(seed + i))
+        down = price_fn(x - h, np.random.default_rng(seed + i))
+        estimate_i = (up - down) / (2 * h)
+        if i == 0:
+            estimates = [estimate_i]
+        else:
+            estimates.append(estimate_i)
+    # 3. return the mean of the estimates and std(ddof=1) / sqrt(n_repeats)
+    return np.mean(estimates), np.std(estimates, ddof=1) / np.sqrt(n_repeats)
