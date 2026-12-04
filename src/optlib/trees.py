@@ -30,12 +30,13 @@ def crr_price(S, K, T, r, sigma, q=0.0, option_type="call", *, n_steps, american
     prices = S * u**j * d**(n_steps - j)
     V = _payoff(prices, K, option_type)
     # 4. step back n_steps times: V = disc * (p * V[1:] + (1 - p) * V[:-1])
-    for _ in range(n_steps):
+    for i in range(n_steps - 1, -1, -1): 
         V = disc * (p * V[1:] + (1 - p) * V[:-1])
         # #    if american: V = np.maximum(V, _payoff(prices, K, option_type))
-        # if american:
-        #     prices = S * u**j[:-1] * d**(n_steps - 1 - j[:-1])
-        #     V = np.maximum(V, _payoff(prices, K, option_type))
+        if american:
+            j = np.arange(i + 1)
+            prices = S * u**j * d**(i - j)
+            V = np.maximum(V, _payoff(prices, K, option_type))
     #    (leave a comment where the American check will go in Part 3)
     # 5. return V[0]
     return V[0]
