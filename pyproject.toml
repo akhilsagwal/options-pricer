@@ -10,6 +10,7 @@ dependencies = ["numpy", "scipy", "pandas", "matplotlib"]
 
 [project.optional-dependencies]
 dev = ["pytest", "jupyter"]
+data = ["yfinance"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
