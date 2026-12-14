@@ -19,7 +19,7 @@ import yfinance as yf
 from optlib.smile import implied_forward, smile_from_chain
 
 TICKER = "SPY"
-R = 0.0428          # <-- set to today's 1-month T-bill rate
+R = 0.0418          # <-- set to today's 1-month T-bill rate
 
 TARGET_DAYS = 30  # pick the first expiry at least this many days away
 
